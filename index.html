@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task List</title>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind custom config: extend palette with brand colors -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                blue:    '#1d4ed8',
+                blueSoft:'#3b82f6',
+                orange:  '#f97316',
+                orangeHover: '#ea6c0a',
+              },
+            },
+            boxShadow: {
+              card: '0 4px 24px 0 rgba(29,78,216,0.08)',
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Custom styles (transitions, scrollbar, etc.) -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body class="min-h-screen bg-gradient-to-br from-blue-50 to-slate-100 flex flex-col items-center px-4 py-10">
+
+    <!-- ===== PAGE HEADER ===== -->
+    <header class="w-full max-w-xl mb-8 text-center">
+      <div class="flex items-center justify-center gap-2 mb-1">
+        <!-- Checkmark icon -->
+        <svg class="w-8 h-8 text-brand-blue" fill="none" stroke="currentColor" stroke-width="2.5"
+             viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+        </svg>
+        <h1 class="text-3xl font-bold text-brand-blue tracking-tight">Task List</h1>
+      </div>
+      <p class="text-slate-500 text-sm">Stay organised. Get things done.</p>
+    </header>
+
+    <!-- ===== MAIN CARD ===== -->
+    <main class="w-full max-w-xl bg-white rounded-2xl shadow-card p-6 flex flex-col gap-6">
+
+      <!-- ── ADD TASK FORM ── -->
+      <section aria-label="Add new task">
+        <form id="taskForm" class="flex gap-2" novalidate>
+          <label for="taskInput" class="sr-only">New task</label>
+          <input
+            id="taskInput"
+            type="text"
+            placeholder="Add a new task…"
+            maxlength="120"
+            autocomplete="off"
+            class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm
+                   text-slate-800 placeholder-slate-400 outline-none
+                   focus:border-brand-blueSoft focus:ring-2 focus:ring-brand-blueSoft/20
+                   transition duration-200"
+          />
+          <button
+            type="submit"
+            class="btn-add flex items-center gap-1.5 rounded-xl bg-brand-orange px-4 py-2.5
+                   text-sm font-semibold text-white shadow-sm
+                   hover:bg-brand-orangeHover active:scale-95 transition duration-200"
+            aria-label="Add task"
+          >
+            <!-- Plus icon -->
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5"
+                 viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+            </svg>
+            Add
+          </button>
+        </form>
+        <!-- Validation message -->
+        <p id="validationMsg" class="mt-1.5 text-xs text-red-500 hidden" role="alert"></p>
+      </section>
+
+      <!-- ── FILTER TABS ── -->
+      <section aria-label="Filter tasks">
+        <div class="flex gap-1 rounded-xl bg-slate-100 p-1" role="tablist" aria-label="Task filters">
+          <button
+            role="tab"
+            data-filter="all"
+            class="filter-btn flex-1 rounded-lg py-1.5 text-sm font-medium transition duration-200"
+            aria-selected="true"
+          >
+            All
+            <span id="countAll" class="filter-count ml-1.5">0</span>
+          </button>
+          <button
+            role="tab"
+            data-filter="active"
+            class="filter-btn flex-1 rounded-lg py-1.5 text-sm font-medium transition duration-200"
+            aria-selected="false"
+          >
+            Active
+            <span id="countActive" class="filter-count ml-1.5">0</span>
+          </button>
+          <button
+            role="tab"
+            data-filter="completed"
+            class="filter-btn flex-1 rounded-lg py-1.5 text-sm font-medium transition duration-200"
+            aria-selected="false"
+          >
+            Completed
+            <span id="countCompleted" class="filter-count ml-1.5">0</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ── TASK LIST ── -->
+      <section aria-label="Task list" aria-live="polite">
+        <ul id="taskList" class="flex flex-col gap-2 min-h-[60px]">
+          <!-- Tasks are injected here by JavaScript -->
+        </ul>
+
+        <!-- Empty state message -->
+        <div id="emptyState" class="hidden flex-col items-center justify-center py-10 text-slate-400 gap-2">
+          <svg class="w-10 h-10 opacity-40" fill="none" stroke="currentColor" stroke-width="1.5"
+               viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2
+                     M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/>
+          </svg>
+          <p id="emptyMsg" class="text-sm">No tasks yet. Add one above!</p>
+        </div>
+      </section>
+
+      <!-- ── FOOTER STATS & CLEAR ── -->
+      <footer class="flex items-center justify-between border-t border-slate-100 pt-4">
+        <span id="taskCount" class="text-xs text-slate-400">0 task left</span>
+        <button
+          id="clearCompleted"
+          class="text-xs text-slate-400 hover:text-red-500 transition duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
+          aria-label="Clear all completed tasks"
+        >
+          Clear completed
+        </button>
+      </footer>
+    </main>
+
+    <!-- ===== EDIT MODAL ===== -->
+    <div
+      id="editModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+      class="modal-overlay hidden fixed inset-0 z-50 flex items-center justify-center
+             bg-black/40 backdrop-blur-sm px-4"
+    >
+      <div class="modal-box w-full max-w-md bg-white rounded-2xl shadow-xl p-6 flex flex-col gap-4">
+        <h2 id="modalTitle" class="text-base font-semibold text-slate-800">Edit Task</h2>
+
+        <label for="editInput" class="sr-only">Edit task text</label>
+        <input
+          id="editInput"
+          type="text"
+          maxlength="120"
+          autocomplete="off"
+          class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm
+                 text-slate-800 outline-none
+                 focus:border-brand-blueSoft focus:ring-2 focus:ring-brand-blueSoft/20
+                 transition duration-200"
+        />
+
+        <div class="flex justify-end gap-2">
+          <button
+            id="cancelEdit"
+            class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium
+                   text-slate-600 hover:bg-slate-50 transition duration-200"
+          >Cancel</button>
+          <button
+            id="saveEdit"
+            class="rounded-xl bg-brand-blue px-4 py-2 text-sm font-semibold
+                   text-white hover:bg-blue-700 active:scale-95 transition duration-200"
+          >Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Script -->
+    <script src="script.js"></script>
+  </body>
+</html>
